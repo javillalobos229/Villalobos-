@@ -35,30 +35,43 @@ function pickSpanishVoice(): SpeechSynthesisVoice | null {
   return voices.find((v) => v.lang.startsWith('es')) || null
 }
 
-export function speak(text: string): Promise<void> {
-  return new Promise((resolve) => {
-    if (!narratorEnabled || typeof speechSynthesis === 'undefined') {
-      resolve()
-      return
-    }
+let speakTimeout: ReturnType<typeof setTimeout> | null = null
+
+/**
+ * Centralized narrator — the ONLY function that speaks instructions.
+ * Cancels any previous speech (and any pending speak timeout),
+ * then speaks the text exactly once. The timer must never call this.
+ */
+export function speakInstruction(text: string): void {
+  // Cancel any pending speak timeout from a previous call
+  if (speakTimeout) {
+    clearTimeout(speakTimeout)
+    speakTimeout = null
+  }
+  // Cancel any ongoing speech
+  if (typeof speechSynthesis !== 'undefined') {
     speechSynthesis.cancel()
-    const utter = new SpeechSynthesisUtterance(text)
-    const voice = pickSpanishVoice()
-    if (voice) {
-      utter.voice = voice
-      utter.lang = voice.lang
-    } else {
-      utter.lang = 'es-CO'
-    }
-    // Narrator tone: slightly slower, lower pitch for a mysterious feel
-    utter.rate = 0.92
-    utter.pitch = 0.85
-    utter.volume = 1
-    utter.onend = () => resolve()
-    utter.onerror = () => resolve()
-    // Slight delay to avoid race with cancel()
-    setTimeout(() => speechSynthesis.speak(utter), 50)
-  })
+  }
+  if (!narratorEnabled || typeof speechSynthesis === 'undefined') {
+    return
+  }
+  const utter = new SpeechSynthesisUtterance(text)
+  const voice = pickSpanishVoice()
+  if (voice) {
+    utter.voice = voice
+    utter.lang = voice.lang
+  } else {
+    utter.lang = 'es-CO'
+  }
+  // Narrator tone: slightly slower, lower pitch for a mysterious feel
+  utter.rate = 0.92
+  utter.pitch = 0.85
+  utter.volume = 1
+  // Small delay to ensure cancel() has fully taken effect before speaking
+  speakTimeout = setTimeout(() => {
+    speechSynthesis.speak(utter)
+    speakTimeout = null
+  }, 80)
 }
 
 export function stopSpeaking() {

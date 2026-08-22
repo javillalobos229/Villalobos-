@@ -1,22 +1,29 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useGameState, actions } from '../store'
-import { speak, playTransition, playVictory } from '../tts'
+import { speakInstruction, playTransition, playVictory } from '../tts'
 
 export function DayPhase() {
   const state = useGameState()
   const [showResolution, setShowResolution] = useState(false)
   const resolution = state.lastResolution
+  const daySpokenRef = useRef(false)
+  const resolutionSpokenRef = useRef(false)
 
   useEffect(() => {
-    speak('Todos cabeza arriba.')
-    playTransition()
+    // Speak "Todos cabeza arriba" ONCE
+    if (!daySpokenRef.current) {
+      daySpokenRef.current = true
+      speakInstruction('Todos cabeza arriba.')
+      playTransition()
+    }
     const t = setTimeout(() => setShowResolution(true), 3000)
     return () => clearTimeout(t)
   }, [])
 
-  // Speak resolution when it appears
+  // Speak resolution when it appears — separate instruction, spoken once
   useEffect(() => {
-    if (!showResolution || !resolution) return
+    if (!showResolution || !resolution || resolutionSpokenRef.current) return
+    resolutionSpokenRef.current = true
     const lines: string[] = []
     if (resolution.saved) {
       lines.push('El doctor salvó al jugador.')
@@ -30,8 +37,7 @@ export function DayPhase() {
     } else if (resolution.detectiveSuspect) {
       lines.push('El detective no encontró al asesino.')
     }
-    const fullText = lines.join(' ')
-    speak(fullText)
+    speakInstruction(lines.join(' '))
     if (state.winner) playVictory()
   }, [showResolution])
 

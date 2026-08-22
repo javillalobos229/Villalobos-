@@ -29,10 +29,16 @@ function TimerRing({ remaining, total }: { remaining: number; total: number }) {
 // --- Timer step (auto-advancing countdown) ---
 function TimerStep({ step, onDone }: { step: NightStep; onDone: () => void }) {
   const [remaining, setRemaining] = useState(step.duration!)
+  const spokenRef = useRef(false)
 
   useEffect(() => {
-    speak(step.narrator)
-    playTransition()
+    // Speak instruction ONCE — ref guard prevents StrictMode double-invoke
+    if (!spokenRef.current) {
+      spokenRef.current = true
+      speakInstruction(step.narrator)
+      playTransition()
+    }
+    // Timer runs independently and never calls speak
     const interval = setInterval(() => {
       setRemaining((r) => {
         if (r <= 1) {

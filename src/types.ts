@@ -74,8 +74,8 @@ export interface NightStep {
 }
 
 export const NIGHT_STEPS: NightStep[] = [
-  { id: 0, type: 'timer', title: 'Todos cabeza abajo', narrator: 'Todos cabeza abajo.', duration: 10 },
-  { id: 1, type: 'timer', title: 'Asesinos cabeza arriba', narrator: 'Asesinos cabeza arriba.', duration: 5 },
+  { id: 0, type: 'timer', title: 'Todos cabeza abajo', narrator: 'Todos cabeza abajo.', duration: 30 },
+  { id: 1, type: 'timer', title: 'Asesinos cabeza arriba', narrator: 'Asesinos cabeza arriba.', duration: 10 },
   { id: 2, type: 'select', title: 'Asesinos, a quién quieren eliminar', narrator: 'Asesinos, a quién quieren eliminar.', role: 'assassin', waitAfter: 5 },
   { id: 3, type: 'timer', title: 'Asesinos cabeza abajo', narrator: 'Asesinos cabeza abajo.', duration: 5 },
   { id: 4, type: 'timer', title: 'Doctores cabeza arriba', narrator: 'Doctores cabeza arriba.', duration: 5 },
